@@ -86,7 +86,7 @@ pub fn ensure_stub_binder<E: Target>(ctx: &mut Context<E>) {
     if ctx.stub_helper.dyld_stub_binder.is_some() || ctx.args.legacy_linkedit {
         return;
     }
-    let Some(id) = ctx.bind_linker_import(b"dyld_stub_binder") else {
+    let Some(id) = ctx.bind_linker_import(b"_dyld_stub_binder") else {
         fatal!("lazy binding needs dyld_stub_binder, which no loaded dylib exports");
     };
     ctx.symbols[id].set_used(true);
@@ -104,7 +104,7 @@ pub fn ensure_stub_binder<E: Target>(ctx: &mut Context<E>) {
 /// ensure_stub_binder.)
 pub fn resolve_stub_binder<E: Target>(ctx: &mut Context<E>) {
     if ctx.args.legacy_linkedit {
-        let id = ctx.symbols.lookup(b"dyld_stub_binding_helper");
+        let id = ctx.symbols.lookup(b"_dyld_stub_binding_helper");
         let id = id.filter(|&id| ctx.symbols[id].input_section().is_some());
         ctx.stub_helper.binding_helper = id;
     }

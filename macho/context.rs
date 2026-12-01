@@ -387,12 +387,13 @@ impl<E: Target> Context<E> {
         self.bundle_hook.obj == Some(idx)
     }
 
-    /// Binds a symbol the linker's own code calls (dyld_stub_binder,
+    /// Binds a symbol the linker's own code calls (_dyld_stub_binder,
     /// __dyld_lazy_load), unless something in the link defines it, to
     /// the first loaded dylib that exports it - or, if none does and
     /// the image may look the symbol up dynamically (-undefined
     /// dynamic_lookup, -U), to whatever image dyld finds it in. None if
-    /// neither.
+    /// neither. `name` is the symbol's Mach-O spelling, underscore
+    /// included, as a dylib's exports name it.
     pub fn bind_linker_import(&mut self, name: &'static [u8]) -> Option<SymbolId> {
         let args = &self.args;
         let looked_up =
