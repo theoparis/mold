@@ -396,8 +396,12 @@ impl<E: Target> Context<E> {
     /// included, as a dylib's exports name it.
     pub fn bind_linker_import(&mut self, name: &'static [u8]) -> Option<SymbolId> {
         let args = &self.args;
-        let looked_up =
-            args.undefined_dynamic_lookup || args.allowed_undefined.iter().any(|n| n == name);
+        // Real macOS keeps dyld_stub_binder in dyld, not in libSystem, so
+        // ld64 leaves its bind flat for dyld to resolve from itself when no
+        // loaded dylib exports it.
+        let looked_up = args.undefined_dynamic_lookup
+            || args.allowed_undefined.iter().any(|n| n == name)
+            || name == b"_dyld_stub_binder";
         let dylib = match self.dylibs.iter().position(|d| d.exports.contains(name)) {
             Some(i) => i as u32,
             None if looked_up => u32::MAX,
