@@ -106,3 +106,14 @@ not grep -q 'sectname __init_offsets' $t/lc5
 $mold -arch $ARCH -kext -init_offsets $t/c.o -o $t/kext6
 otool -l $t/kext6 > $t/lc6
 grep -q 'sectname __init_offsets' $t/lc6
+
+# No dyld slides a kext: -segaddr may place segments out of order.
+cat <<EOF | $CC -o $t/d.o -c -xc -mkernel -
+int x = 1;
+int *const p = &x;
+int kext_start(void) { return *p; }
+EOF
+$mold -arch $ARCH -kext -data_const $t/d.o -o $t/kext7 \
+  -segaddr __TEXT 0x100000000 -segaddr __DATA_CONST 0x100100000 -segaddr __DATA 0x100200000
+otool -l $t/kext7 > $t/lc7
+grep -A2 'segname __DATA_CONST$' $t/lc7 | grep -q 'vmaddr 0x0000000100100000'

@@ -869,11 +869,11 @@ impl Args {
     }
 
     /// Whether dyld loads the image wherever it likes: a PIE executable, a
-    /// dylib or a bundle, but not a -static image or a non-PIE executable.
-    /// (Nor is this rebase_info::is_never_slid's opposite: whatever loads
-    /// a -static image may slide it.)
+    /// dylib or a bundle, but not a -static image, a kext, or a non-PIE
+    /// executable. (Nor is this rebase_info::is_never_slid's opposite:
+    /// whatever loads a -static image may slide it.)
     pub fn dyld_slides(&self) -> bool {
-        !self.static_link && (self.output_type != MH_EXECUTE || self.pie)
+        !self.without_dyld() && (self.output_type != MH_EXECUTE || self.pie)
     }
 
     /// Whether the image gets __unwind_info, the table the unwinder
